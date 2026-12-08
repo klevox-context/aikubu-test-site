@@ -1,0 +1,7 @@
+# Aikubu Test Bakery
+
+> A made-up neighbourhood bakery. This website tests how AI assistants read a website; nothing can be ordered and the prices are examples.
+
+- [Home](https://aikubu.com/): what the bakery bakes and its opening hours
+- [Prices](https://aikubu.com/prices/): example prices for bread, pastries and cakes
+- [About](https://aikubu.com/about/): about the bakery, and why this test site exists

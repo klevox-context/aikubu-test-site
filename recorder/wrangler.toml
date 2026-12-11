@@ -1,0 +1,16 @@
+name = "aikubu-recorder"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [
+  { pattern = "aikubu.com/*", zone_name = "aikubu.com" },
+  { pattern = "www.aikubu.com/*", zone_name = "aikubu.com" },
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aikubu-requests"
+database_id = "c9f3cd9b-795b-461a-952b-201d1baeba34"
+
+[triggers]
+crons = ["17 3 * * *"]

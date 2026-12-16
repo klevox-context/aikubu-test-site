@@ -17,23 +17,64 @@
 <main>
 <h1>Prices</h1>
 <p class="note">Example prices for a made-up bakery. Nothing here can be bought.</p>
+<img class="hero" src="/img/loaves.svg" width="672" height="252" alt="Three loaves of bread on a board">
+<h2>Bread</h2>
 <table>
 <thead><tr><th>Item</th><th>Price</th></tr></thead>
 <tbody>
 <tr><td>Sourdough loaf, white or wholemeal</td><td>€4.50</td></tr>
 <tr><td>Seeded sourdough loaf</td><td>€5.00</td></tr>
 <tr><td>Rye bread with caraway</td><td>€4.80</td></tr>
+</tbody>
+</table>
+<p>Every loaf is baked from 4:00 on the day it is sold. Sourdough is proved overnight for at least sixteen hours, which gives it a thick crust and an open crumb. The seeded loaf has sunflower, pumpkin, linseed and sesame seeds, and a crust rolled in oats.</p>
+<h2>Pastries</h2>
+<table>
+<thead><tr><th>Item</th><th>Price</th></tr></thead>
+<tbody>
 <tr><td>Croissant</td><td>€2.20</td></tr>
 <tr><td>Cinnamon bun</td><td>€2.80</td></tr>
 <tr><td>Almond pastry</td><td>€3.10</td></tr>
+</tbody>
+</table>
+<p>Pastries are laminated by hand with butter. Cinnamon buns come out of the oven at 7:00 and again at 10:00 on Saturdays.</p>
+<h2>Cakes</h2>
+<table>
+<thead><tr><th>Item</th><th>Price</th></tr></thead>
+<tbody>
 <tr><td>Celebration cake, serves 8 (order two days ahead)</td><td>€32.00</td></tr>
 </tbody>
 </table>
-<p>Prices include VAT.</p>
+<h2>Allergens</h2>
+<p>All bread and pastries contain gluten. The seeded loaf contains sesame. Almond pastries contain nuts, and the kitchen handles nuts every day, so any product may contain traces. Ask in the shop for the full list for each product.</p>
+<h2>Pre-order</h2>
+<p>Pre-order a loaf and pick it up between 6:00 and 14:00 on the day you choose. Prices include VAT.</p>
+<form class="order" method="post" action="/__order">
+<label for="order-name">Name</label>
+<input id="order-name" name="name" type="text" autocomplete="name" required>
+<label for="order-item">Item</label>
+<select id="order-item" name="item">
+<option value="sourdough">Sourdough loaf, white or wholemeal</option>
+<option value="seeded">Seeded sourdough loaf</option>
+<option value="rye">Rye bread with caraway</option>
+</select>
+<label for="order-day">Pickup day</label>
+<select id="order-day" name="day">
+<option value="tue">Tuesday</option>
+<option value="wed">Wednesday</option>
+<option value="thu">Thursday</option>
+<option value="fri">Friday</option>
+<option value="sat">Saturday</option>
+</select>
+<label for="order-note">Note (optional)</label>
+<textarea id="order-note" name="note" rows="3"></textarea>
+<button type="submit">Pre-order</button>
+</form>
 </main>
 <footer>
 <p>This is a test website. The bakery is made up: there is no shop, nothing can be ordered, and the prices are examples. It exists to test how AI assistants and their bots read a website.</p>
 </footer>
 </div>
+<script type="module" src="/probe.js"></script>
 </body>
 </html>

@@ -14,3 +14,8 @@ table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
 td, th { text-align: left; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
 td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
+.hero { display: block; width: 100%; height: auto; margin: 1rem 0; border-radius: 6px; }
+.order { display: grid; gap: 0.4rem; margin-top: 1rem; max-width: 24rem; }
+.order label { font-size: 0.9rem; color: var(--muted); margin-top: 0.4rem; }
+.order input, .order select, .order textarea { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.order button { margin-top: 0.8rem; font: inherit; padding: 0.55rem 1rem; border: 0; border-radius: 6px; background: var(--fg); color: var(--bg); cursor: pointer; justify-self: start; }

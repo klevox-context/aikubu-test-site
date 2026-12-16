@@ -1,6 +1,6 @@
 // The behaviour probe (og-rag #11932): records event timings, never which key or what was typed, and only in a tab
 // whose visit started at a ?run=<id> link. With no run id it adds no listener and sends nothing.
-import { batchesOf, keepSample, runIdOf, STORE_KEY } from "/probe-core.js";
+import { batchesOf, keepSample, MOVE_MS, runIdOf, STORE_KEY } from "/probe-core.js";
 
 (() => {
   let stored = null;
@@ -35,9 +35,10 @@ import { batchesOf, keepSample, runIdOf, STORE_KEY } from "/probe-core.js";
     }
     push(event);
   };
+  // Moving between a target and an element inside it fires over/out too; that is not entering or leaving the target.
   const hover = (k) => (ev) => {
     const el = targetOf(ev.target);
-    if (el) push({ t: now(), k, target: targets().indexOf(el) });
+    if (el && targetOf(ev.relatedTarget) !== el) push({ t: now(), k, target: targets().indexOf(el) });
   };
   const opts = { capture: true, passive: true };
   addEventListener("pointermove", (ev) => {
@@ -51,11 +52,16 @@ import { batchesOf, keepSample, runIdOf, STORE_KEY } from "/probe-core.js";
   addEventListener("click", pointer("click"), opts);
   addEventListener("pointerover", hover("enter"), opts);
   addEventListener("pointerout", hover("leave"), opts);
+  // A scroll dropped by sampling is still kept if nothing follows it within MOVE_MS, so where a scroll stops is never
+  // lost. That trailing sample carries its own time, so it can land after a later event: sort a page's events by t.
+  let scrollTimer = 0;
+  const pushScroll = (t, y) => { lastScroll = t; push({ t, k: "scroll", y }); };
   addEventListener("scroll", () => {
     const t = now();
-    if (!keepSample(lastScroll, t)) return;
-    lastScroll = t;
-    push({ t, k: "scroll", y: Math.round(window.scrollY) });
+    const y = Math.round(window.scrollY);
+    clearTimeout(scrollTimer);
+    if (keepSample(lastScroll, t)) pushScroll(t, y);
+    else scrollTimer = setTimeout(() => pushScroll(t, y), MOVE_MS);
   }, opts);
   addEventListener("keydown", (ev) => { lastKeyAt = now(); push({ t: lastKeyAt, k: "keydown", trusted: ev.isTrusted }); }, opts);
   addEventListener("keyup", (ev) => push({ t: now(), k: "keyup", trusted: ev.isTrusted }), opts);

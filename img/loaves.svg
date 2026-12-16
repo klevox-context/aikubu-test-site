@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="252" viewBox="0 0 672 252" role="img" aria-label="Three loaves of bread on a board">
+<rect width="672" height="252" fill="#f3e9dc"/>
+<rect x="36" y="196" width="600" height="22" rx="6" fill="#a87a4f"/>
+<ellipse cx="170" cy="160" rx="120" ry="52" fill="#c8893f"/>
+<ellipse cx="336" cy="150" rx="110" ry="62" fill="#b8742f"/>
+<ellipse cx="502" cy="162" rx="118" ry="50" fill="#d39a52"/>
+<path d="M110 150 q20 -18 40 0 M160 146 q20 -18 40 0 M290 140 q22 -20 44 0 M346 138 q22 -20 44 0 M450 152 q20 -18 40 0 M500 150 q20 -18 40 0" stroke="#8a5523" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

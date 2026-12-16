@@ -40,7 +40,7 @@ import { batchesOf, keepSample, MOVE_MS, runIdOf, STORE_KEY } from "/probe-core.
   // Moving between a target and an element inside it fires over/out too; that is not entering or leaving the target.
   const hover = (k) => (ev) => {
     const el = targetOf(ev.target);
-    if (el && targetOf(ev.relatedTarget) !== el) push({ t: now(), k, target: targets().indexOf(el) });
+    if (el && targetOf(ev.relatedTarget) !== el) push({ t: now(), k, target: targets().indexOf(el), ...ptOf(ev) });
   };
   const opts = { capture: true, passive: true };
   addEventListener("pointermove", (ev) => {

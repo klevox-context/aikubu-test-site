@@ -16,7 +16,9 @@ what Aibuku's AI bot visits catches and misses. Deploy: `cd recorder && npx wran
 `probe.js` (with its pure part `probe-core.js`) records event timings for the behaviour spike, but only in a tab whose
 visit started at a `?run=<id>` link: a visit without one adds no listener and sends nothing. It never records which key
 was pressed or any field's value. Batches go to `POST /__probe`, which the recorder stores in the D1 table `probes`
-with no address. The pre-order form on the Prices page posts to `/__order`, which the recorder answers with a redirect
-to `/thanks/` without reading the body. Pages, `style.css` and `img/` are served `no-store` while the spike runs.
+with no address, keeping only the event and environment fields it knows (never a key name or a typed value, whatever
+is posted). The pre-order form on the Prices page posts to `/__order`, which the recorder answers with a redirect to
+`/thanks/` without reading the body; a GET there is answered the same way and its query is not kept. Pages,
+`style.css`, `probe.js`, `probe-core.js` and `img/` are served `no-store` while the spike runs.
 Tests: `bun test recorder/test/index.test.js` and `bun test test/probe-core.test.js`. Before deploying the Worker,
 apply the schema: `npx wrangler d1 execute aikubu-requests --remote --file=schema.sql` (from `recorder/`).

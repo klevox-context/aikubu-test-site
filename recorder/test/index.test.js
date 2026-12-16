@@ -28,6 +28,26 @@ describe("probeOf (#11932)", () => {
     expect(probeOf(JSON.stringify(batch({ path: "prices" })))).toBeNull();
     expect(probeOf("x".repeat(MAX_PROBE_BYTES + 1))).toBeNull();
   });
+  it("stores only the allowed event and env fields, so no key or typed value can be kept", () => {
+    const events = [
+      { t: 5, k: "keydown", key: "a", code: "KeyA", trusted: true },
+      { t: 6, k: "input", field: 0, type: "insertText", data: "secret", value: "secret", afterKey: true },
+      { t: 7, k: "input", field: 0, type: "secret value" },
+      { t: 8, k: "paste", text: "secret" },
+      "secret",
+      { t: 9, k: "click", x: 1, y: 2, box: [1, 2, 3, 4], below: true, target: 3, label: "secret" },
+    ];
+    const env = { webdriver: false, inner: [800, 600], dpr: 2, userAgent: "secret", screen: ["secret", 1] };
+    const kept = JSON.parse(probeOf(JSON.stringify(batch({ events, env }))).record);
+    expect(kept.events).toEqual([
+      { t: 5, k: "keydown", trusted: true },
+      { t: 6, k: "input", field: 0, type: "insertText", afterKey: true },
+      { t: 7, k: "input", field: 0 },
+      { t: 9, k: "click", x: 1, y: 2, box: [1, 2, 3, 4], below: true, target: 3 },
+    ]);
+    expect(kept.env).toEqual({ webdriver: false, inner: [800, 600], dpr: 2 });
+    expect(JSON.stringify(kept)).not.toContain("secret");
+  });
 });
 
 describe("fetch (#11932)", () => {
@@ -59,9 +79,29 @@ describe("fetch (#11932)", () => {
     expect(calls[0].sql).toContain("INSERT INTO requests");
     expect(calls[0].args[1]).not.toContain("Test");
   });
-  it("serves pages, the stylesheet and images no-store, and other files as the origin sends them", async () => {
+  it("answers a GET to the order address the same way and keeps none of its query", async () => {
+    globalThis.fetch = async () => { throw new Error("origin must not be asked"); };
+    const { env, calls } = fakeEnv(); const { ctx, settle } = fakeCtx();
+    const response = await worker.fetch(new Request("https://aikubu.com/__order?name=Secret&item=rye"), env, ctx);
+    await settle();
+    expect(response.status).toBe(303);
+    expect(calls).toHaveLength(1);
+    const record = JSON.parse(calls[0].args[1]);
+    expect(record.url).toBe("https://aikubu.com/__order");
+    expect(record.queryDropped).toBe(true);
+    expect(calls[0].args[1]).not.toContain("Secret");
+  });
+  it("refuses a probe whose declared length passes the cap without reading it", async () => {
+    const { env, calls } = fakeEnv(); const { ctx, settle } = fakeCtx();
+    const request = new Request("https://aikubu.com/__probe", { method: "POST", body: "x", headers: { "content-length": String(MAX_PROBE_BYTES + 1) } });
+    const response = await worker.fetch(request, env, ctx);
+    await settle();
+    expect(response.status).toBe(413);
+    expect(calls).toHaveLength(0);
+  });
+  it("serves pages, the stylesheet, the probe scripts and images no-store, and other files as the origin sends them", async () => {
     globalThis.fetch = async () => new Response("ok", { status: 200, headers: { "cache-control": "max-age=600" } });
-    for (const [path, expected] of [["/", "no-store"], ["/prices/", "no-store"], ["/style.css", "no-store"], ["/img/loaves.svg", "no-store"], ["/llms.txt", "max-age=600"]]) {
+    for (const [path, expected] of [["/", "no-store"], ["/prices/", "no-store"], ["/style.css", "no-store"], ["/img/loaves.svg", "no-store"], ["/probe.js", "no-store"], ["/probe-core.js", "no-store"], ["/llms.txt", "max-age=600"]]) {
       const { env } = fakeEnv(); const { ctx, settle } = fakeCtx();
       const response = await worker.fetch(new Request(`https://aikubu.com${path}`), env, ctx);
       await settle();

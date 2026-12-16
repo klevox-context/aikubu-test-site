@@ -24,10 +24,12 @@ import { batchesOf, keepSample, MOVE_MS, runIdOf, STORE_KEY } from "/probe-core.
   let lastScroll = null;
   let lastKeyAt = -Infinity;
   const push = (event) => { events.push(event); };
+  // The pointer type tells a tap from a mouse; a click that is not a PointerEvent has none, and then it is left out.
+  const ptOf = (ev) => (ev.pointerType === "mouse" || ev.pointerType === "pen" || ev.pointerType === "touch" ? { pt: ev.pointerType } : {});
 
   const pointer = (k) => (ev) => {
     const el = targetOf(ev.target);
-    const event = { t: now(), k, x: Math.round(ev.clientX), y: Math.round(ev.clientY), trusted: ev.isTrusted, target: el ? targets().indexOf(el) : -1 };
+    const event = { t: now(), k, x: Math.round(ev.clientX), y: Math.round(ev.clientY), trusted: ev.isTrusted, target: el ? targets().indexOf(el) : -1, ...ptOf(ev) };
     if (el) {
       const r = el.getBoundingClientRect();
       event.box = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
@@ -45,7 +47,7 @@ import { batchesOf, keepSample, MOVE_MS, runIdOf, STORE_KEY } from "/probe-core.
     const t = now();
     if (!keepSample(lastMove, t)) return;
     lastMove = t;
-    push({ t, k: "move", x: Math.round(ev.clientX), y: Math.round(ev.clientY), trusted: ev.isTrusted });
+    push({ t, k: "move", x: Math.round(ev.clientX), y: Math.round(ev.clientY), trusted: ev.isTrusted, ...ptOf(ev) });
   }, opts);
   addEventListener("pointerdown", pointer("down"), opts);
   addEventListener("pointerup", pointer("up"), opts);

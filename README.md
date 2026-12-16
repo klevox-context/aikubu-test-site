@@ -17,7 +17,8 @@ what Aibuku's AI bot visits catches and misses. Deploy: `cd recorder && npx wran
 visit started at a `?run=<id>` link: a visit without one adds no listener and sends nothing. It never records which key
 was pressed or any field's value. Batches go to `POST /__probe`, which the recorder stores in the D1 table `probes`
 with no address, keeping only the event and environment fields it knows (never a key name or a typed value, whatever
-is posted). The pre-order form on the Prices page posts to `/__order`, which the recorder answers with a redirect to
+is posted). A pointer event carries its pointer type (`pt`: `mouse`, `pen` or `touch`, so a tap can be told from a
+mouse; a click that is not a pointer event has none). The pre-order form on the Prices page posts to `/__order`, which the recorder answers with a redirect to
 `/thanks/` without reading the body; a GET there is answered the same way and its query is not kept. Pages,
 `style.css`, `probe.js`, `probe-core.js` and `img/` are served `no-store` while the spike runs.
 Tests: `bun test recorder/test/index.test.js` and `bun test test/probe-core.test.js`. Before deploying the Worker,

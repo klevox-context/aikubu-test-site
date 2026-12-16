@@ -50,6 +50,28 @@ describe("probeOf (#11932)", () => {
   });
 });
 
+describe("pointer type (#11932)", () => {
+  it("keeps pt when it is mouse, pen or touch and drops any other value", () => {
+    const events = [
+      { t: 1, k: "down", pt: "mouse" },
+      { t: 2, k: "up", pt: "pen" },
+      { t: 3, k: "click", pt: "touch" },
+      { t: 4, k: "move", pt: "stylus" },
+      { t: 5, k: "down", pt: 3 },
+      { t: 6, k: "click", pt: "Touch" },
+    ];
+    const kept = JSON.parse(probeOf(JSON.stringify(batch({ events }))).record);
+    expect(kept.events).toEqual([
+      { t: 1, k: "down", pt: "mouse" },
+      { t: 2, k: "up", pt: "pen" },
+      { t: 3, k: "click", pt: "touch" },
+      { t: 4, k: "move" },
+      { t: 5, k: "down" },
+      { t: 6, k: "click" },
+    ]);
+  });
+});
+
 describe("fetch (#11932)", () => {
   it("stores a probe batch in probes, never in requests, and never asks the origin", async () => {
     globalThis.fetch = async () => { throw new Error("origin must not be asked"); };

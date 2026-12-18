@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { batchesOf, keepSample, MAX_BATCH_BYTES, MOVE_MS, runIdOf } from "../probe-core.js";
+import { batchesOf, fieldKindOf, keepSample, MAX_BATCH_BYTES, MOVE_MS, runIdOf } from "../probe-core.js";
 
 describe("runIdOf (#11932)", () => {
   it("takes the URL's run id first, else the tab's, else none", () => {
@@ -40,5 +40,20 @@ describe("batchesOf", () => {
   });
   it("answers one empty batch for no events, so the first flush still says the script ran", () => {
     expect(batchesOf(header, [], 0)).toEqual([{ ...header, seq: 0, events: [] }]);
+  });
+});
+
+describe("fieldKindOf (og-rag #11967)", () => {
+  it("gives a field's type in lower case, never its value", () => {
+    expect(fieldKindOf({ type: "text", value: "Test" })).toBe("text");
+    expect(fieldKindOf({ type: "select-one" })).toBe("select-one");
+    expect(fieldKindOf({ type: "textarea" })).toBe("textarea");
+    expect(fieldKindOf({ type: "Email" })).toBe("email");
+  });
+  it("gives nothing for a node with no usable type", () => {
+    expect(fieldKindOf(null)).toBe("");
+    expect(fieldKindOf({})).toBe("");
+    expect(fieldKindOf({ type: "x".repeat(21) })).toBe("");
+    expect(fieldKindOf({ type: "date time" })).toBe("");
   });
 });

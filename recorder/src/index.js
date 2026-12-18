@@ -22,6 +22,7 @@ const EVENT_FIELDS = {
   box: (x) => Array.isArray(x) && x.length === 4 && x.every(isNum),
   type: (x) => typeof x === "string" && /^[a-zA-Z]{0,40}$/.test(x),
   pt: (x) => x === "mouse" || x === "pen" || x === "touch",
+  fk: (x) => typeof x === "string" && /^[a-z-]{1,20}$/.test(x),
 };
 const ENV_FIELDS = { webdriver: isBool, inner: isPair, outer: isPair, screen: isPair, dpr: isNum, docHeight: isNum };
 

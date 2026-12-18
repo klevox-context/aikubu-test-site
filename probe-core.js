@@ -34,3 +34,10 @@ export function batchesOf(header, events, seq) {
   if (current.length > 0 || out.length === 0) out.push({ ...header, seq, events: current });
   return out;
 }
+
+/** A form field's kind for P6 (og-rag #11967): its `type` (text, email, select-one, checkbox, date, textarea…) in lower
+ * case, or "" when it has none. Never its value. */
+export function fieldKindOf(node) {
+  const type = node && typeof node.type === "string" ? node.type.toLowerCase() : "";
+  return /^[a-z-]{1,20}$/.test(type) ? type : "";
+}

@@ -51,6 +51,18 @@ describe("probeOf (#11932)", () => {
 });
 
 describe("pointer type (#11932)", () => {
+  it("keeps fk when it is lower-case letters and dashes, up to 20, and drops any other (og-rag #11967)", () => {
+    const events = [
+      { t: 1, k: "input", field: 0, fk: "text" },
+      { t: 2, k: "input", field: 1, fk: "select-one" },
+      { t: 3, k: "focus", field: 3, fk: "textarea" },
+      { t: 4, k: "input", field: 0, fk: "Text" },
+      { t: 5, k: "input", field: 0, fk: "x".repeat(21) },
+      { t: 6, k: "input", field: 0, fk: 7 },
+    ];
+    const kept = JSON.parse(probeOf(JSON.stringify(batch({ events }))).record);
+    expect(kept.events.map((e) => e.fk)).toEqual(["text", "select-one", "textarea", undefined, undefined, undefined]);
+  });
   it("keeps pt when it is mouse, pen or touch and drops any other value", () => {
     const events = [
       { t: 1, k: "down", pt: "mouse" },

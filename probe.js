@@ -1,6 +1,6 @@
 // The behaviour probe (og-rag #11932): records event timings, never which key or what was typed, and only in a tab
 // whose visit started at a ?run=<id> link. With no run id it adds no listener and sends nothing.
-import { batchesOf, keepSample, MOVE_MS, runIdOf, STORE_KEY } from "/probe-core.js";
+import { batchesOf, fieldKindOf, keepSample, MOVE_MS, runIdOf, STORE_KEY } from "/probe-core.js";
 
 (() => {
   let stored = null;
@@ -69,10 +69,10 @@ import { batchesOf, keepSample, MOVE_MS, runIdOf, STORE_KEY } from "/probe-core.
   addEventListener("keyup", (ev) => push({ t: now(), k: "keyup", trusted: ev.isTrusted }), opts);
   addEventListener("input", (ev) => {
     const t = now();
-    push({ t, k: "input", field: fields().indexOf(ev.target), type: ev.inputType || "", afterKey: t - lastKeyAt < 1000, trusted: ev.isTrusted });
+    push({ t, k: "input", field: fields().indexOf(ev.target), fk: fieldKindOf(ev.target), type: ev.inputType || "", afterKey: t - lastKeyAt < 1000, trusted: ev.isTrusted });
   }, opts);
-  addEventListener("focusin", (ev) => { const field = fields().indexOf(ev.target); if (field >= 0) push({ t: now(), k: "focus", field }); }, opts);
-  addEventListener("focusout", (ev) => { const field = fields().indexOf(ev.target); if (field >= 0) push({ t: now(), k: "blur", field }); }, opts);
+  addEventListener("focusin", (ev) => { const field = fields().indexOf(ev.target); if (field >= 0) push({ t: now(), k: "focus", field, fk: fieldKindOf(ev.target) }); }, opts);
+  addEventListener("focusout", (ev) => { const field = fields().indexOf(ev.target); if (field >= 0) push({ t: now(), k: "blur", field, fk: fieldKindOf(ev.target) }); }, opts);
   document.addEventListener("visibilitychange", () => push({ t: now(), k: "vis", hidden: document.hidden }), opts);
 
   const env = {

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test";
-import worker, { MAX_PROBE_BYTES, probeOf } from "../src/index.js";
+import { FIELD_KINDS as PAGE_FIELD_KINDS } from "../../probe-core.js";
+import worker, { FIELD_KINDS, MAX_PROBE_BYTES, probeOf } from "../src/index.js";
 
 const batch = (over = {}) => ({ v: 1, run: "buku-1", path: "/prices/", page: "p-1", seq: 0, startedAt: "2026-12-17T10:00:00.000Z", events: [{ t: 5, k: "move", x: 1, y: 2 }], ...over });
 
@@ -47,6 +48,27 @@ describe("probeOf (#11932)", () => {
     ]);
     expect(kept.env).toEqual({ webdriver: false, inner: [800, 600], dpr: 2 });
     expect(JSON.stringify(kept)).not.toContain("secret");
+  });
+});
+
+describe("field kind (og-rag #11967)", () => {
+  it("keeps fk when it is a known field kind and drops any other, so no typed word is kept", () => {
+    const events = [
+      { t: 1, k: "input", field: 0, fk: "text" },
+      { t: 2, k: "input", field: 1, fk: "select-one" },
+      { t: 3, k: "focus", field: 3, fk: "textarea" },
+      { t: 4, k: "input", field: 0, fk: "Text" },
+      { t: 5, k: "input", field: 0, fk: "x".repeat(21) },
+      { t: 6, k: "input", field: 0, fk: 7 },
+      { t: 7, k: "input", field: 0, fk: "secret" },
+      { t: 8, k: "input", field: 0, fk: "" },
+    ];
+    const kept = JSON.parse(probeOf(JSON.stringify(batch({ events }))).record);
+    expect(kept.events.map((e) => e.fk)).toEqual(["text", "select-one", "textarea", undefined, undefined, undefined, undefined, undefined]);
+    expect(JSON.stringify(kept)).not.toContain("secret");
+  });
+  it("keeps the same kinds the page script sends", () => {
+    expect([...FIELD_KINDS].sort()).toEqual([...PAGE_FIELD_KINDS].sort());
   });
 });
 

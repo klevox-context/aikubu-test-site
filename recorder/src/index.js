@@ -17,12 +17,19 @@ const isNum = (x) => typeof x === "number" && Number.isFinite(x);
 const isInt = (x) => Number.isInteger(x);
 const isBool = (x) => typeof x === "boolean";
 const isPair = (x) => Array.isArray(x) && x.length === 2 && x.every(isNum);
+// A field's kind (og-rag #11967): the same closed list as probe-core.js's FIELD_KINDS, so `fk` can never hold a word
+// that was typed, whatever is posted.
+export const FIELD_KINDS = new Set([
+  "button", "checkbox", "color", "date", "datetime-local", "email", "file", "hidden", "image", "month", "number",
+  "password", "radio", "range", "reset", "search", "submit", "tel", "text", "time", "url", "week",
+  "select-one", "select-multiple", "textarea",
+]);
 const EVENT_FIELDS = {
   t: isNum, x: isNum, y: isNum, target: isInt, field: isInt, trusted: isBool, below: isBool, afterKey: isBool, hidden: isBool,
   box: (x) => Array.isArray(x) && x.length === 4 && x.every(isNum),
   type: (x) => typeof x === "string" && /^[a-zA-Z]{0,40}$/.test(x),
   pt: (x) => x === "mouse" || x === "pen" || x === "touch",
-  fk: (x) => typeof x === "string" && /^[a-z-]{1,20}$/.test(x),
+  fk: (x) => typeof x === "string" && FIELD_KINDS.has(x),
 };
 const ENV_FIELDS = { webdriver: isBool, inner: isPair, outer: isPair, screen: isPair, dpr: isNum, docHeight: isNum };
 

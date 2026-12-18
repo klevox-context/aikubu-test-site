@@ -56,4 +56,9 @@ describe("fieldKindOf (og-rag #11967)", () => {
     expect(fieldKindOf({ type: "x".repeat(21) })).toBe("");
     expect(fieldKindOf({ type: "date time" })).toBe("");
   });
+  it("gives nothing for a type that is not a field kind, such as an author's own word", () => {
+    expect(fieldKindOf({ type: "secret" })).toBe("");
+    expect(fieldKindOf({ type: "application/pdf" })).toBe("");
+    expect(fieldKindOf({ type: "datetime-local" })).toBe("datetime-local");
+  });
 });

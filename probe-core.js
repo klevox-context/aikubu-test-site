@@ -35,9 +35,18 @@ export function batchesOf(header, events, seq) {
   return out;
 }
 
+/** The kinds a form field can have: every HTML input `type`, a select's and a textarea's. A closed list, so a `type`
+ * an element's author made up (an `<a type>`, a custom element's getter) is never sent. recorder/src/index.js keeps
+ * the same list. */
+export const FIELD_KINDS = new Set([
+  "button", "checkbox", "color", "date", "datetime-local", "email", "file", "hidden", "image", "month", "number",
+  "password", "radio", "range", "reset", "search", "submit", "tel", "text", "time", "url", "week",
+  "select-one", "select-multiple", "textarea",
+]);
+
 /** A form field's kind for P6 (og-rag #11967): its `type` (text, email, select-one, checkbox, date, textarea…) in lower
- * case, or "" when it has none. Never its value. */
+ * case when it is one of FIELD_KINDS, else "". Never its value. */
 export function fieldKindOf(node) {
   const type = node && typeof node.type === "string" ? node.type.toLowerCase() : "";
-  return /^[a-z-]{1,20}$/.test(type) ? type : "";
+  return FIELD_KINDS.has(type) ? type : "";
 }
